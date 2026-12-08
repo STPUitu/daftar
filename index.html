@@ -203,7 +203,8 @@
   // Backend (Google Apps Script) — hanya terima POST JSON; kata laluan tidak dihantar melalui URL.
   const API_URL = 'https://script.google.com/macros/s/AKfycbyzKoMR4GFEx-qMc2OO7dkIMZij4vYwpL3JyqR0f-lBo7NVEGB4pW-iP6a8deYwvaK4rg/exec';
   // Halaman tempahan
-  const URL_TEMPAHAN = 'https://script.google.com/macros/s/AKfycbwM6Pt7SJR-_Y_m5vJtgZ_kgqoke5lCh5T4oByrE1lm8fR97pwH4EuRYoejEANd4VNF3g/exec';
+  const URL_TEMPAHAN = 'https://stpuitu.github.io/tempah/';
+  function simpanProfil(nama, ic, tel, alamat) { try { localStorage.setItem('stpu_profil', JSON.stringify({ nama: nama, ic: ic, tel: tel, alamat: alamat })); } catch (e) {} }
 
   function tukarTab(tab) {
     document.getElementById('panelDaftar').classList.toggle('active', tab === 'daftar');
@@ -253,6 +254,7 @@
     try {
       const res = await panggilApi('daftar', { nama, ic, email, tel, alamat, password });
       if (res && res.berjaya) {
+        simpanProfil(nama.toUpperCase(), ic, tel, alamat);
         setStatus('statusDaftar', '✅ ' + res.mesej, 'success');
         setTimeout(function() { window.location.href = URL_TEMPAHAN; }, 3000);
         return;
@@ -307,6 +309,7 @@
     panggilApi('google_status', { credential: gCred }).then(function(r) {
       if (!r || !r.berjaya) { setStatus('statusGoogle', '❌ ' + ((r && r.mesej) || 'Ralat sistem.'), 'error'); return; }
       if (r.lengkap) {
+        simpanProfil(r.profil.nama, r.profil.ic, r.profil.tel, r.profil.alamat);
         setStatus('statusGoogle', '✅ Log masuk berjaya. Menuju ke halaman tempahan...', 'success');
         setTimeout(function() { window.location.href = URL_TEMPAHAN; }, 1200);
         return;
@@ -333,6 +336,7 @@
     try {
       const r = await panggilApi('google_simpan', { credential: gCred, nama, ic, tel, alamat });
       if (r && r.berjaya) {
+        simpanProfil(nama.toUpperCase(), ic, tel, alamat);
         setStatus('statusGoogle', '✅ ' + r.mesej, 'success');
         setTimeout(function() { window.location.href = URL_TEMPAHAN; }, 2000);
         return;
