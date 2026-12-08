@@ -88,6 +88,14 @@
 
     .footer { text-align: center; padding: 16px 20px 22px; border-top: 1.5px solid #edf5ed; font-size: 10.5px; color: #999; line-height: 1.7; }
     .footer img { height: 32px; object-fit: contain; mix-blend-mode: multiply; margin-bottom: 6px; }
+
+    .g-box { padding: 22px 28px 0; text-align: center; }
+    .g-box .g-note { font-size: 12.5px; color: #555; margin-bottom: 12px; }
+    #g_btn { display: flex; justify-content: center; min-height: 44px; }
+    .g-or { margin: 16px 0 0; font-size: 11.5px; color: #888; }
+    #g_profil { display: none; padding: 16px 0 0; text-align: left; }
+    #g_profil .notice { margin-bottom: 12px; }
+    .g-email { font-weight: 700; word-break: break-all; }
     @media (prefers-reduced-motion: reduce) { .card { animation: none; } .btn-submit { transition: none; } }
   </style>
 </head>
@@ -102,6 +110,21 @@
     </div>
     <h1>SISTEM TEMPAHAN PRODUK UNGGAS (S.T.P.U)</h1>
     <h2>Institut Teknologi Unggas, Jabatan Perkhidmatan Veterinar</h2>
+  </div>
+
+  <div class="g-box" id="gBox">
+    <div class="g-note">Cara paling mudah: daftar / log masuk dengan akaun Google</div>
+    <div id="g_btn"></div>
+    <div id="statusGoogle" class="status-msg" role="status"></div>
+    <div id="g_profil">
+      <div class="notice">📝 Lengkapkan maklumat peribadi untuk <span class="g-email" id="g_email"></span>. Anda tidak boleh meneruskan tempahan selagi maklumat ini belum lengkap.</div>
+      <div class="form-group"><label for="g_nama">Nama Penuh</label><input type="text" id="g_nama" autocomplete="name"></div>
+      <div class="form-group"><label for="g_ic">No. Kad Pengenalan (12 digit)</label><input type="text" id="g_ic" maxlength="12" inputmode="numeric"></div>
+      <div class="form-group"><label for="g_tel">No. Telefon</label><input type="text" id="g_tel" inputmode="tel" autocomplete="tel"></div>
+      <div class="form-group"><label for="g_alamat">Alamat</label><textarea id="g_alamat"></textarea></div>
+      <button class="btn-submit" id="btnGSimpan" onclick="simpanProfilGoogle()"><i class="fas fa-save"></i> Simpan &amp; Teruskan Tempahan</button>
+    </div>
+    <div class="g-or">— atau guna e-mel &amp; kata laluan —</div>
   </div>
 
   <div class="tab-bar">
@@ -175,6 +198,7 @@
 
 </div>
 
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
   // Backend (Google Apps Script) — hanya terima POST JSON; kata laluan tidak dihantar melalui URL.
   const API_URL = 'https://script.google.com/macros/s/AKfycbyzKoMR4GFEx-qMc2OO7dkIMZij4vYwpL3JyqR0f-lBo7NVEGB4pW-iP6a8deYwvaK4rg/exec';
@@ -272,6 +296,59 @@
   document.addEventListener('keydown', function(e) {
     if (e.key !== 'Enter' || e.target.tagName === 'TEXTAREA') return;
     if (document.getElementById('panelLogin').classList.contains('active')) hantarLogin();
+  });
+
+  // ---- Google Sign-In ----
+  const GOOGLE_CLIENT_ID = '33569332646-7iheshen1n91soshvl4ctahe7h6jo2na.apps.googleusercontent.com';
+  let gCred = '';
+  function gUlasan(res) {
+    gCred = res.credential;
+    setStatus('statusGoogle', '⏳ Menyemak akaun...', 'loading');
+    panggilApi('google_status', { credential: gCred }).then(function(r) {
+      if (!r || !r.berjaya) { setStatus('statusGoogle', '❌ ' + ((r && r.mesej) || 'Ralat sistem.'), 'error'); return; }
+      if (r.lengkap) {
+        setStatus('statusGoogle', '✅ Log masuk berjaya. Menuju ke halaman tempahan...', 'success');
+        setTimeout(function() { window.location.href = URL_TEMPAHAN; }, 1200);
+        return;
+      }
+      document.getElementById('g_email').textContent = r.email;
+      document.getElementById('g_nama').value = r.profil.nama || '';
+      document.getElementById('g_ic').value = r.profil.ic || '';
+      document.getElementById('g_tel').value = r.profil.tel || '';
+      document.getElementById('g_alamat').value = r.profil.alamat || '';
+      document.getElementById('g_profil').style.display = 'block';
+      setStatus('statusGoogle', '', '');
+      document.getElementById('statusGoogle').style.display = 'none';
+    }).catch(function() { setStatus('statusGoogle', '❌ Ralat sistem. Sila cuba lagi.', 'error'); });
+  }
+  async function simpanProfilGoogle() {
+    const nama = document.getElementById('g_nama').value.trim();
+    const ic = document.getElementById('g_ic').value.replace(/\D/g, '');
+    const tel = document.getElementById('g_tel').value.trim();
+    const alamat = document.getElementById('g_alamat').value.trim();
+    if (!nama || !tel || !alamat) { setStatus('statusGoogle', '⚠️ Sila lengkapkan semua maklumat.', 'error'); return; }
+    if (ic.length !== 12) { setStatus('statusGoogle', '⚠️ No. IC mesti 12 digit.', 'error'); return; }
+    const btn = document.getElementById('btnGSimpan'); btn.disabled = true;
+    setStatus('statusGoogle', '⏳ Menyimpan...', 'loading');
+    try {
+      const r = await panggilApi('google_simpan', { credential: gCred, nama, ic, tel, alamat });
+      if (r && r.berjaya) {
+        setStatus('statusGoogle', '✅ ' + r.mesej, 'success');
+        setTimeout(function() { window.location.href = URL_TEMPAHAN; }, 2000);
+        return;
+      }
+      setStatus('statusGoogle', '❌ ' + ((r && r.mesej) || 'Ralat sistem.'), 'error');
+    } catch (e) { setStatus('statusGoogle', '❌ Ralat sistem. Sila cuba lagi.', 'error'); }
+    btn.disabled = false;
+  }
+  window.addEventListener('load', function() {
+    var t = 0, iv = setInterval(function() {
+      if (window.google && google.accounts && google.accounts.id) {
+        clearInterval(iv);
+        google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: gUlasan });
+        google.accounts.id.renderButton(document.getElementById('g_btn'), { theme: 'outline', size: 'large', text: 'continue_with', locale: 'ms', width: 280 });
+      } else if (++t > 50) { clearInterval(iv); document.getElementById('gBox').querySelector('.g-note').textContent = 'Google Sign-In tidak dapat dimuatkan. Sila guna e-mel & kata laluan.'; }
+    }, 100);
   });
 </script>
 </body>
