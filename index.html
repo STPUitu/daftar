@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>S.T.P.U - Daftar / Log Masuk</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --green-dark:  #1b5e20;
+      --green-mid:   #2e7d32;
+      --green-light: #43a047;
+      --green-bg:    #e8f5e9;
+      --bg:          #eef2ee;
+      --text-dark:   #1a2e1a;
+      --text-muted:  #6b8a6b;
+      --red:         #c62828;
+      --card-shadow: 0 4px 20px rgba(27,94,32,.12);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+    .card {
+      background: white;
+      border-radius: 20px;
+      box-shadow: var(--card-shadow);
+      width: 100%;
+      max-width: 460px;
+      overflow: hidden;
+      border-top: 5px solid var(--green-mid);
+      animation: cardIn .6s cubic-bezier(.2,.8,.2,1) both;
+    }
+    @keyframes cardIn { from { opacity: 0; transform: perspective(900px) rotateX(8deg) translateY(18px); } to { opacity: 1; transform: none; } }
+    .card-header { padding: 28px 28px 20px; text-align: center; border-bottom: 1.5px solid #edf5ed; }
+    .logo-box { display: flex; justify-content: center; align-items: center; gap: 16px; margin-bottom: 14px; flex-wrap: wrap; }
+    .logo-box img { height: 50px; object-fit: contain; mix-blend-mode: multiply; }
+    .card-header h1 { font-size: 15px; font-weight: 800; color: var(--green-dark); margin-bottom: 3px; }
+    .card-header h2 { font-size: 11.5px; font-weight: 500; color: var(--text-muted); }
+
+    .tab-bar { display: flex; border-bottom: 2px solid #e8f5e9; }
+    .tab-btn {
+      flex: 1; padding: 14px; font-size: 13px; font-weight: 700; color: var(--text-muted);
+      background: none; border: none; cursor: pointer; border-bottom: 3px solid transparent;
+      margin-bottom: -2px; transition: all .2s; font-family: inherit;
+      display: flex; align-items: center; justify-content: center; gap: 7px;
+    }
+    .tab-btn.active { color: var(--green-mid); border-bottom-color: var(--green-mid); }
+
+    .tab-panel { display: none; padding: 24px 28px 28px; }
+    .tab-panel.active { display: block; }
+
+    .form-group { margin-bottom: 16px; }
+    label { display: block; font-size: 10.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 6px; }
+    input, textarea {
+      width: 100%; padding: 11px 14px; border: 1.5px solid #d0e4d0; border-radius: 10px;
+      font-size: 13.5px; font-family: inherit; color: var(--text-dark); outline: none; transition: border-color .2s;
+    }
+    input:focus, textarea:focus { border-color: var(--green-mid); }
+    textarea { resize: vertical; min-height: 72px; }
+
+    .btn-submit {
+      width: 100%; padding: 13px; background: var(--green-mid); color: white; border: none; border-radius: 10px;
+      font-weight: 700; font-size: 13.5px; cursor: pointer; transition: background .2s, transform .15s; font-family: inherit;
+      display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 4px;
+    }
+    .btn-submit:hover { background: var(--green-dark); transform: translateY(-1px); }
+    .btn-submit:disabled { background: #a5c8a5; cursor: not-allowed; transform: none; }
+
+    .status-msg { margin-top: 14px; padding: 11px 14px; border-radius: 8px; font-size: 12.5px; font-weight: 600; text-align: center; display: none; }
+    .status-msg.success { background: #e8f5e9; color: #1b5e20; display: block; }
+    .status-msg.error   { background: #ffebee; color: var(--red);  display: block; }
+    .status-msg.loading { background: #e3f2fd; color: #1565c0;    display: block; }
+
+    .notice { background: #fff8e1; border: 1.5px solid #ffe082; border-radius: 8px; padding: 10px 13px; font-size: 11.5px; color: #5d4037; margin-bottom: 18px; line-height: 1.6; }
+
+    .back-link { display: block; text-align: center; margin-top: 16px; font-size: 12px; color: var(--text-muted); text-decoration: none; font-weight: 600; }
+    .back-link:hover { color: var(--green-mid); }
+
+    .footer { text-align: center; padding: 16px 20px 22px; border-top: 1.5px solid #edf5ed; font-size: 10.5px; color: #999; line-height: 1.7; }
+    .footer img { height: 32px; object-fit: contain; mix-blend-mode: multiply; margin-bottom: 6px; }
+    @media (prefers-reduced-motion: reduce) { .card { animation: none; } .btn-submit { transition: none; } }
+  </style>
+</head>
+<body>
+<div class="card">
+
+  <div class="card-header">
+    <div class="logo-box">
+      <img src="assets/s_1-Jata-KPKM.png" alt="Jata">
+      <img src="assets/s_2-Logo-DVS.png" alt="DVS">
+      <img src="assets/s_3-Logo-TVET-Malaysia.png" alt="TVET">
+    </div>
+    <h1>SISTEM TEMPAHAN PRODUK UNGGAS (S.T.P.U)</h1>
+    <h2>Institut Teknologi Unggas, Jabatan Perkhidmatan Veterinar</h2>
+  </div>
+
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="tukarTab('daftar')" id="tabDaftar">
+      <i class="fas fa-user-plus"></i> Daftar Akaun
+    </button>
+    <button class="tab-btn" onclick="tukarTab('login')" id="tabLogin">
+      <i class="fas fa-sign-in-alt"></i> Log Masuk
+    </button>
+  </div>
+
+  <div class="tab-panel active" id="panelDaftar">
+    <div class="notice">
+      📋 Daftar sekali sahaja. Selepas pendaftaran, emel pengesahan akan dihantar bersama pautan untuk membuat tempahan.
+    </div>
+    <div class="form-group">
+      <label for="d_nama">Nama Penuh (Mengikut MyKad)</label>
+      <input type="text" id="d_nama" placeholder="Contoh: AHMAD BIN ALI" autocomplete="name">
+    </div>
+    <div class="form-group">
+      <label for="d_ic">No. Kad Pengenalan (Tanpa Dash)</label>
+      <input type="text" id="d_ic" maxlength="12" inputmode="numeric" placeholder="Contoh: 900101101234">
+    </div>
+    <div class="form-group">
+      <label for="d_email">Alamat E-mel</label>
+      <input type="email" id="d_email" placeholder="contoh@email.com" autocomplete="email">
+    </div>
+    <div class="form-group">
+      <label for="d_tel">No. Telefon (WhatsApp)</label>
+      <input type="text" id="d_tel" inputmode="tel" placeholder="Contoh: 0123456789" autocomplete="tel">
+    </div>
+    <div class="form-group">
+      <label for="d_alamat">Alamat Kediaman / Premis</label>
+      <textarea id="d_alamat" placeholder="No. Rumah, Jalan, Bandar, Negeri..."></textarea>
+    </div>
+    <div class="form-group">
+      <label for="d_password">Cipta Kata Laluan</label>
+      <input type="password" id="d_password" placeholder="Minimum 6 aksara" autocomplete="new-password">
+    </div>
+    <button class="btn-submit" id="btnDaftar" onclick="hantarDaftar()">
+      <i class="fas fa-user-plus"></i> Daftar Akaun Sekarang
+    </button>
+    <div class="status-msg" id="statusDaftar" role="status"></div>
+  </div>
+
+  <div class="tab-panel" id="panelLogin">
+    <div class="notice">
+      🔑 Sudah ada akaun? Log masuk untuk terus ke halaman tempahan produk unggas.
+    </div>
+    <div class="form-group">
+      <label for="l_email">Alamat E-mel</label>
+      <input type="email" id="l_email" placeholder="contoh@email.com" autocomplete="email">
+    </div>
+    <div class="form-group">
+      <label for="l_password">Kata Laluan</label>
+      <input type="password" id="l_password" placeholder="Kata laluan anda" autocomplete="current-password">
+    </div>
+    <button class="btn-submit" id="btnLogin" onclick="hantarLogin()">
+      <i class="fas fa-sign-in-alt"></i> Log Masuk
+    </button>
+    <div class="status-msg" id="statusLogin" role="status"></div>
+  </div>
+
+  <a class="back-link" href="https://stpuitu.github.io/main/"><i class="fas fa-arrow-left"></i> Kembali ke laman utama</a>
+
+  <div class="footer">
+    <img src="assets/s_4-Malaysia-Madani.png" alt="Malaysia Madani"><br>
+    <strong>Copyright &copy; 2026 Institut Teknologi Unggas</strong><br>
+    Jabatan Perkhidmatan Veterinar Malaysia
+  </div>
+
+</div>
+
+<script>
+  // Backend (Google Apps Script) — hanya terima POST JSON; kata laluan tidak dihantar melalui URL.
+  const API_URL = 'https://script.google.com/macros/s/AKfycbyzKoMR4GFEx-qMc2OO7dkIMZij4vYwpL3JyqR0f-lBo7NVEGB4pW-iP6a8deYwvaK4rg/exec';
+  // Halaman tempahan
+  const URL_TEMPAHAN = 'https://script.google.com/macros/s/AKfycbwM6Pt7SJR-_Y_m5vJtgZ_kgqoke5lCh5T4oByrE1lm8fR97pwH4EuRYoejEANd4VNF3g/exec';
+
+  function tukarTab(tab) {
+    document.getElementById('panelDaftar').classList.toggle('active', tab === 'daftar');
+    document.getElementById('panelLogin').classList.toggle('active',  tab === 'login');
+    document.getElementById('tabDaftar').classList.toggle('active',   tab === 'daftar');
+    document.getElementById('tabLogin').classList.toggle('active',    tab === 'login');
+  }
+
+  function setStatus(id, msg, jenis) {
+    const el = document.getElementById(id);
+    el.textContent = msg;
+    el.className = 'status-msg ' + jenis;
+  }
+
+  async function panggilApi(action, data) {
+    const r = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(Object.assign({ action: action }, data))
+    });
+    return r.json();
+  }
+
+  async function hantarDaftar() {
+    const nama     = document.getElementById('d_nama').value.trim();
+    const ic       = document.getElementById('d_ic').value.trim();
+    const email    = document.getElementById('d_email').value.trim();
+    const tel      = document.getElementById('d_tel').value.trim();
+    const alamat   = document.getElementById('d_alamat').value.trim();
+    const password = document.getElementById('d_password').value;
+
+    if (!nama || !ic || !email || !tel || !alamat || !password) {
+      setStatus('statusDaftar', '⚠️ Sila lengkapkan semua maklumat.', 'error'); return;
+    }
+    if (ic.length < 12) {
+      setStatus('statusDaftar', '⚠️ No. IC mesti 12 digit.', 'error'); return;
+    }
+    if (password.length < 6) {
+      setStatus('statusDaftar', '⚠️ Kata laluan mesti sekurang-kurangnya 6 aksara.', 'error'); return;
+    }
+
+    const btn = document.getElementById('btnDaftar');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sedang diproses...';
+    setStatus('statusDaftar', '⏳ Sila tunggu, sedang mendaftar...', 'loading');
+
+    try {
+      const res = await panggilApi('daftar', { nama, ic, email, tel, alamat, password });
+      if (res && res.berjaya) {
+        setStatus('statusDaftar', '✅ ' + res.mesej, 'success');
+        setTimeout(function() { window.location.href = URL_TEMPAHAN; }, 3000);
+        return;
+      }
+      setStatus('statusDaftar', '❌ ' + ((res && res.mesej) || 'Ralat sistem. Sila cuba lagi.'), 'error');
+    } catch (e) {
+      setStatus('statusDaftar', '❌ Ralat sistem. Sila cuba lagi.', 'error');
+    }
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fas fa-user-plus"></i> Daftar Akaun Sekarang';
+  }
+
+  async function hantarLogin() {
+    const email    = document.getElementById('l_email').value.trim();
+    const password = document.getElementById('l_password').value;
+
+    if (!email || !password) {
+      setStatus('statusLogin', '⚠️ Sila masukkan e-mel dan kata laluan.', 'error'); return;
+    }
+
+    const btn = document.getElementById('btnLogin');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sedang log masuk...';
+    setStatus('statusLogin', '⏳ Sila tunggu...', 'loading');
+
+    try {
+      const res = await panggilApi('login', { email, password });
+      if (res && res.berjaya) {
+        setStatus('statusLogin', '✅ ' + res.mesej, 'success');
+        setTimeout(function() { window.location.href = URL_TEMPAHAN; }, 1500);
+        return;
+      }
+      setStatus('statusLogin', '❌ ' + ((res && res.mesej) || 'Ralat sistem. Sila cuba lagi.'), 'error');
+    } catch (e) {
+      setStatus('statusLogin', '❌ Ralat sistem. Sila cuba lagi.', 'error');
+    }
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Log Masuk';
+  }
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key !== 'Enter' || e.target.tagName === 'TEXTAREA') return;
+    if (document.getElementById('panelLogin').classList.contains('active')) hantarLogin();
+  });
+</script>
+</body>
+</html>
