@@ -16,7 +16,8 @@ Hosting: GitHub Pages → https://stpuitu.github.io/daftar/
 - Google Apps Script (akaun tempahanitu@gmail.com), deployment "DAFTAR STPU Security".
 - `API_URL` dalam `index.html`; POST `text/plain` JSON (tiada data dalam URL).
 - Tindakan: `google_status`, `google_simpan` sahaja (`daftar` & `login` dibuang).
-- Sheet: DB_STPU_PEMBELI, tab `Pendaftar` — lajur TIMESTAMP, NAMA, IC, EMAIL, TELEFON, ALAMAT, PASSWORD, DIKEMASKINI, GOOGLE_SUB.
+- Sheet: DB_STPU_PEMBELI, tab `Pendaftar` — lajur TIMESTAMP, NAMA, IC, EMAIL, TELEFON, ALAMAT, PASSWORD, DIKEMASKINI, GOOGLE_SUB, IC_KONFLIK.
+- IC yang sama dengan e-mel lain **tidak disekat** (elak IC squatting); baris ditanda di lajur IC_KONFLIK untuk semakan admin.
 - Google OAuth: projek "STPU Sign-In", klien Web "STPU Web" (Client ID awam dalam kod; rahsia klien tidak disimpan). Authorized origin: https://stpuitu.github.io. Dasar privasi: https://stpuitu.github.io/main/privasi.html
 - E-mel pengesahan pendaftaran memaut ke https://stpuitu.github.io/tempah/ (pemalar `URL_TEMPAHAN` dalam GAS dan `index.html`).
 

@@ -108,6 +108,7 @@ function hantarEmailPendaftaran_(data) {
 // ------------------------------------------------------------------
 const GOOGLE_CLIENT_ID = '33569332646-7iheshen1n91soshvl4ctahe7h6jo2na.apps.googleusercontent.com';
 const COL_KEMASKINI = 7;   // H
+const COL_KONFLIK = 9; // lajur J: penanda IC sama dengan e-mel lain
 const COL_GSUB = 8;        // I
 
 function verifyGoogleToken_(idToken) {
@@ -161,19 +162,23 @@ function googleSimpan_(d) {
     lock.waitLock(20000);
     var sheet = SpreadsheetApp.openById(SPREADSHEET_ID).getSheets()[0];
     var rows = sheet.getDataRange().getValues();
-    var baris = -1;
+    var baris = -1, konflik = [];
     for (var i = 1; i < rows.length; i++) {
       if (String(rows[i][DB.EMAIL]).toLowerCase() === u.email) baris = i;
-      else if (String(rows[i][DB.IC]).replace(/\D/g, '') === ic) return { berjaya: false, mesej: 'No. Kad Pengenalan ini sudah didaftarkan dengan e-mel lain.' };
+      else if (String(rows[i][DB.IC]).replace(/\D/g, '') === ic) konflik.push(String(rows[i][DB.EMAIL]));
     }
+    // IC sama dengan e-mel lain: JANGAN sekat (elak IC squatting), tandakan untuk semakan admin
+    var tandaKonflik = konflik.length ? 'IC sama dgn: ' + konflik.join(', ') : '';
+    if (!sheet.getRange(1, COL_KONFLIK + 1).getValue()) sheet.getRange(1, COL_KONFLIK + 1).setValue('IC_KONFLIK').setFontWeight('bold');
     var now = new Date();
     if (baris === -1) {
-      sheet.appendRow([now, nama.toUpperCase(), "'" + ic, u.email, "'" + tel, alamat, '', now, u.sub]);
+      sheet.appendRow([now, nama.toUpperCase(), "'" + ic, u.email, "'" + tel, alamat, '', now, u.sub, tandaKonflik]);
       try { hantarEmailPendaftaran_({ nama: nama.toUpperCase(), ic: ic, email: u.email, tel: tel, alamat: alamat }); } catch (e) {}
     } else {
       sheet.getRange(baris + 1, DB.NAMA + 1, 1, 5).setValues([[nama.toUpperCase(), "'" + ic, u.email, "'" + tel, alamat]]);
       sheet.getRange(baris + 1, COL_KEMASKINI + 1).setValue(now);
       sheet.getRange(baris + 1, COL_GSUB + 1).setValue(u.sub);
+      sheet.getRange(baris + 1, COL_KONFLIK + 1).setValue(tandaKonflik);
     }
     return { berjaya: true, mesej: 'Maklumat disimpan. Anda akan dipindahkan ke halaman tempahan...' };
   } catch (err) {
@@ -187,7 +192,7 @@ function googleSimpan_(d) {
 function sediaGoogleSekali() {
   UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?id_token=x', { muteHttpExceptions: true });
   var sheet = SpreadsheetApp.openById(SPREADSHEET_ID).getSheets()[0];
-  sheet.getRange(1, 8, 1, 2).setValues([['DIKEMASKINI', 'GOOGLE_SUB']]).setFontWeight('bold');
+  sheet.getRange(1, 8, 1, 3).setValues([['DIKEMASKINI', 'GOOGLE_SUB', 'IC_KONFLIK']]).setFontWeight('bold');
   Logger.log('SEDIA');
 }
 
