@@ -89,7 +89,7 @@
     .footer { text-align: center; padding: 16px 20px 22px; border-top: 1.5px solid #edf5ed; font-size: 10.5px; color: #999; line-height: 1.7; }
     .footer img { height: 32px; object-fit: contain; mix-blend-mode: multiply; margin-bottom: 6px; }
 
-    .g-box { padding: 22px 28px 0; text-align: center; }
+    .g-box { padding: 22px 28px 26px; text-align: center; }
     .g-box .g-note { font-size: 12.5px; color: #555; margin-bottom: 12px; }
     #g_btn { display: flex; justify-content: center; min-height: 44px; }
     .g-or { margin: 16px 0 0; font-size: 11.5px; color: #888; }
@@ -113,7 +113,7 @@
   </div>
 
   <div class="g-box" id="gBox">
-    <div class="g-note">Cara paling mudah: daftar / log masuk dengan akaun Google</div>
+    <div class="g-note">Daftar atau log masuk dengan akaun Google anda (kali pertama, anda akan diminta melengkapkan maklumat)</div>
     <div id="g_btn"></div>
     <div id="statusGoogle" class="status-msg" role="status"></div>
     <div id="g_profil">
@@ -124,68 +124,6 @@
       <div class="form-group"><label for="g_alamat">Alamat</label><textarea id="g_alamat"></textarea></div>
       <button class="btn-submit" id="btnGSimpan" onclick="simpanProfilGoogle()"><i class="fas fa-save"></i> Simpan &amp; Teruskan Tempahan</button>
     </div>
-    <div class="g-or">— atau guna e-mel &amp; kata laluan —</div>
-  </div>
-
-  <div class="tab-bar">
-    <button class="tab-btn active" onclick="tukarTab('daftar')" id="tabDaftar">
-      <i class="fas fa-user-plus"></i> Daftar Akaun
-    </button>
-    <button class="tab-btn" onclick="tukarTab('login')" id="tabLogin">
-      <i class="fas fa-sign-in-alt"></i> Log Masuk
-    </button>
-  </div>
-
-  <div class="tab-panel active" id="panelDaftar">
-    <div class="notice">
-      📋 Daftar sekali sahaja. Selepas pendaftaran, emel pengesahan akan dihantar bersama pautan untuk membuat tempahan.
-    </div>
-    <div class="form-group">
-      <label for="d_nama">Nama Penuh (Mengikut MyKad)</label>
-      <input type="text" id="d_nama" placeholder="Contoh: AHMAD BIN ALI" autocomplete="name">
-    </div>
-    <div class="form-group">
-      <label for="d_ic">No. Kad Pengenalan (Tanpa Dash)</label>
-      <input type="text" id="d_ic" maxlength="12" inputmode="numeric" placeholder="Contoh: 900101101234">
-    </div>
-    <div class="form-group">
-      <label for="d_email">Alamat E-mel</label>
-      <input type="email" id="d_email" placeholder="contoh@email.com" autocomplete="email">
-    </div>
-    <div class="form-group">
-      <label for="d_tel">No. Telefon (WhatsApp)</label>
-      <input type="text" id="d_tel" inputmode="tel" placeholder="Contoh: 0123456789" autocomplete="tel">
-    </div>
-    <div class="form-group">
-      <label for="d_alamat">Alamat Kediaman / Premis</label>
-      <textarea id="d_alamat" placeholder="No. Rumah, Jalan, Bandar, Negeri..."></textarea>
-    </div>
-    <div class="form-group">
-      <label for="d_password">Cipta Kata Laluan</label>
-      <input type="password" id="d_password" placeholder="Minimum 6 aksara" autocomplete="new-password">
-    </div>
-    <button class="btn-submit" id="btnDaftar" onclick="hantarDaftar()">
-      <i class="fas fa-user-plus"></i> Daftar Akaun Sekarang
-    </button>
-    <div class="status-msg" id="statusDaftar" role="status"></div>
-  </div>
-
-  <div class="tab-panel" id="panelLogin">
-    <div class="notice">
-      🔑 Sudah ada akaun? Log masuk untuk terus ke halaman tempahan produk unggas.
-    </div>
-    <div class="form-group">
-      <label for="l_email">Alamat E-mel</label>
-      <input type="email" id="l_email" placeholder="contoh@email.com" autocomplete="email">
-    </div>
-    <div class="form-group">
-      <label for="l_password">Kata Laluan</label>
-      <input type="password" id="l_password" placeholder="Kata laluan anda" autocomplete="current-password">
-    </div>
-    <button class="btn-submit" id="btnLogin" onclick="hantarLogin()">
-      <i class="fas fa-sign-in-alt"></i> Log Masuk
-    </button>
-    <div class="status-msg" id="statusLogin" role="status"></div>
   </div>
 
   <a class="back-link" href="https://stpuitu.github.io/main/"><i class="fas fa-arrow-left"></i> Kembali ke laman utama</a>
@@ -200,18 +138,11 @@
 
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
-  // Backend (Google Apps Script) — hanya terima POST JSON; kata laluan tidak dihantar melalui URL.
+  // Backend (Google Apps Script) — hanya terima POST JSON; data tidak dihantar melalui URL.
   const API_URL = 'https://script.google.com/macros/s/AKfycbyzKoMR4GFEx-qMc2OO7dkIMZij4vYwpL3JyqR0f-lBo7NVEGB4pW-iP6a8deYwvaK4rg/exec';
   // Halaman tempahan
   const URL_TEMPAHAN = 'https://stpuitu.github.io/tempah/';
   function simpanProfil(nama, ic, tel, alamat) { try { localStorage.setItem('stpu_profil', JSON.stringify({ nama: nama, ic: ic, tel: tel, alamat: alamat })); } catch (e) {} }
-
-  function tukarTab(tab) {
-    document.getElementById('panelDaftar').classList.toggle('active', tab === 'daftar');
-    document.getElementById('panelLogin').classList.toggle('active',  tab === 'login');
-    document.getElementById('tabDaftar').classList.toggle('active',   tab === 'daftar');
-    document.getElementById('tabLogin').classList.toggle('active',    tab === 'login');
-  }
 
   function setStatus(id, msg, jenis) {
     const el = document.getElementById(id);
@@ -227,78 +158,6 @@
     });
     return r.json();
   }
-
-  async function hantarDaftar() {
-    const nama     = document.getElementById('d_nama').value.trim();
-    const ic       = document.getElementById('d_ic').value.trim();
-    const email    = document.getElementById('d_email').value.trim();
-    const tel      = document.getElementById('d_tel').value.trim();
-    const alamat   = document.getElementById('d_alamat').value.trim();
-    const password = document.getElementById('d_password').value;
-
-    if (!nama || !ic || !email || !tel || !alamat || !password) {
-      setStatus('statusDaftar', '⚠️ Sila lengkapkan semua maklumat.', 'error'); return;
-    }
-    if (ic.length < 12) {
-      setStatus('statusDaftar', '⚠️ No. IC mesti 12 digit.', 'error'); return;
-    }
-    if (password.length < 6) {
-      setStatus('statusDaftar', '⚠️ Kata laluan mesti sekurang-kurangnya 6 aksara.', 'error'); return;
-    }
-
-    const btn = document.getElementById('btnDaftar');
-    btn.disabled = true;
-    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sedang diproses...';
-    setStatus('statusDaftar', '⏳ Sila tunggu, sedang mendaftar...', 'loading');
-
-    try {
-      const res = await panggilApi('daftar', { nama, ic, email, tel, alamat, password });
-      if (res && res.berjaya) {
-        simpanProfil(nama.toUpperCase(), ic, tel, alamat);
-        setStatus('statusDaftar', '✅ ' + res.mesej, 'success');
-        setTimeout(function() { window.location.href = URL_TEMPAHAN; }, 3000);
-        return;
-      }
-      setStatus('statusDaftar', '❌ ' + ((res && res.mesej) || 'Ralat sistem. Sila cuba lagi.'), 'error');
-    } catch (e) {
-      setStatus('statusDaftar', '❌ Ralat sistem. Sila cuba lagi.', 'error');
-    }
-    btn.disabled = false;
-    btn.innerHTML = '<i class="fas fa-user-plus"></i> Daftar Akaun Sekarang';
-  }
-
-  async function hantarLogin() {
-    const email    = document.getElementById('l_email').value.trim();
-    const password = document.getElementById('l_password').value;
-
-    if (!email || !password) {
-      setStatus('statusLogin', '⚠️ Sila masukkan e-mel dan kata laluan.', 'error'); return;
-    }
-
-    const btn = document.getElementById('btnLogin');
-    btn.disabled = true;
-    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sedang log masuk...';
-    setStatus('statusLogin', '⏳ Sila tunggu...', 'loading');
-
-    try {
-      const res = await panggilApi('login', { email, password });
-      if (res && res.berjaya) {
-        setStatus('statusLogin', '✅ ' + res.mesej, 'success');
-        setTimeout(function() { window.location.href = URL_TEMPAHAN; }, 1500);
-        return;
-      }
-      setStatus('statusLogin', '❌ ' + ((res && res.mesej) || 'Ralat sistem. Sila cuba lagi.'), 'error');
-    } catch (e) {
-      setStatus('statusLogin', '❌ Ralat sistem. Sila cuba lagi.', 'error');
-    }
-    btn.disabled = false;
-    btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Log Masuk';
-  }
-
-  document.addEventListener('keydown', function(e) {
-    if (e.key !== 'Enter' || e.target.tagName === 'TEXTAREA') return;
-    if (document.getElementById('panelLogin').classList.contains('active')) hantarLogin();
-  });
 
   // ---- Google Sign-In ----
   const GOOGLE_CLIENT_ID = '33569332646-7iheshen1n91soshvl4ctahe7h6jo2na.apps.googleusercontent.com';
@@ -351,7 +210,7 @@
         clearInterval(iv);
         google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: gUlasan });
         google.accounts.id.renderButton(document.getElementById('g_btn'), { theme: 'outline', size: 'large', text: 'continue_with', locale: 'ms', width: 280 });
-      } else if (++t > 50) { clearInterval(iv); document.getElementById('gBox').querySelector('.g-note').textContent = 'Google Sign-In tidak dapat dimuatkan. Sila guna e-mel & kata laluan.'; }
+      } else if (++t > 50) { clearInterval(iv); document.getElementById('gBox').querySelector('.g-note').textContent = 'Google Sign-In tidak dapat dimuatkan. Sila muat semula halaman atau cuba pelayar lain.'; }
     }, 100);
   });
 </script>
