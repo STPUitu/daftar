@@ -12,6 +12,7 @@ Hosting: GitHub Pages → https://stpuitu.github.io/daftar/
 4. Profil disimpan dalam `localStorage` kunci `stpu_profil` (origin `stpuitu.github.io`, dikongsi dengan `/tempah/`) supaya tempah mengisi Google Form secara automatik.
 
 ## Backend
+- Salinan kod GAS: `Code.gs` dalam repo ini (sama dengan GAS live v15, SHA-256 `ec05562ac15ba2e6…`). Ubah di GAS dahulu, kemudian salin ke sini supaya kekal selari.
 - Google Apps Script (akaun tempahanitu@gmail.com), deployment "DAFTAR STPU Security".
 - `API_URL` dalam `index.html`; POST `text/plain` JSON (tiada data dalam URL).
 - Tindakan: `google_status`, `google_simpan` sahaja (`daftar` & `login` dibuang).
