@@ -11,9 +11,15 @@ Hosting: GitHub Pages → https://stpuitu.github.io/daftar/
 3. Daftar/log masuk e-mel + kata laluan telah DIBUANG (GAS v15). Lajur PASSWORD dalam sheet dikekalkan tetapi kosong.
 4. Selepas log masuk, penanda pendaftaran disimpan dalam `sessionStorage` untuk tab semasa. Pengguna melengkapkan butiran secara manual dalam Google Form.
 
+## Loading pendaftaran (16 Disember 2026)
+
+Loader tiga blok Clay muncul ketika Google Sign-In dimuatkan, akaun disahkan, atau profil disimpan. Makluman dalam halaman memaparkan operasi semasa dan bertukar kepada keputusan, ralat atau borang profil apabila permintaan selesai. Permintaan ke Apps Script tamat masa selepas 30 saat. Tetapan **Kurangkan Gerakan** menghentikan animasi blok.
+
+Selepas terbit, semak bahawa butang Google muncul, loader berakhir selepas respons, dan pengguna dengan profil lengkap dibawa ke Tempah dalam tab yang sama.
+
 ## Backend
 - Kod GAS berada dalam `Code.gs`. Padankan versi repo dengan versi deployment selepas semakan di staging.
-- Google Apps Script (akaun tempahanitu@gmail.com), deployment "DAFTAR STPU Security".
+- Google Apps Script (akaun tempahanitu@gmail.com), deployment "DAFTAR STPU Security" v17.
 - `API_URL` dalam `index.html`; POST `text/plain` JSON (tiada data dalam URL).
 - Tindakan: `google_status`, `google_simpan` sahaja (`daftar` & `login` dibuang).
 - Sheet: DB_STPU_PEMBELI, tab `Pendaftar` — lajur TIMESTAMP, NAMA, IC, EMAIL, TELEFON, ALAMAT, PASSWORD, DIKEMASKINI, GOOGLE_SUB, IC_KONFLIK.
