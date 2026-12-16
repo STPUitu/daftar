@@ -79,7 +79,35 @@
     .status-msg { margin-top: 14px; padding: 11px 14px; border-radius: 8px; font-size: 12.5px; font-weight: 600; text-align: center; display: none; }
     .status-msg.success { background: #e8f5e9; color: #1b5e20; display: block; }
     .status-msg.error   { background: #ffebee; color: var(--red);  display: block; }
-    .status-msg.loading { background: #e3f2fd; color: #1565c0;    display: block; }
+    .status-msg.loading {
+      display: grid; justify-items: center; gap: 3px; padding: 11px 14px 14px;
+      border: 1px solid #fff; border-radius: 15px; color: #225137;
+      background: linear-gradient(150deg, #fbfffc, #e3f2e6);
+      box-shadow: inset 0 1px #fff, 0 4px #b9d8c0, 0 10px 20px #215f361f;
+    }
+    .status-msg .clay-loader { display: none; }
+    .status-msg.loading .clay-loader { display: inline-flex; }
+
+    .clay-loader {
+      display: inline-flex; align-items: center; justify-content: center;
+      gap: 8px; height: 36px; padding: 4px 0;
+    }
+    .clay-loader > span {
+      width: 14px; height: 14px; border-radius: 5px;
+      background: linear-gradient(145deg, #c3eac2, #62ad74);
+      box-shadow: inset 1px 1px 2px #ffffffb8, inset -1px -3px 4px #23603d42, 0 3px 0 #48865b, 0 6px 8px #184b3630;
+      animation: clay-step 1.05s cubic-bezier(.4,0,.25,1) infinite both;
+    }
+    .clay-loader > span:nth-child(2) { animation-delay: .12s; }
+    .clay-loader > span:nth-child(3) { animation-delay: .24s; }
+    @keyframes clay-step {
+      0%, 60%, 100% { transform: translateY(0) scale(1.08,.88); }
+      30% { transform: translateY(-10px) rotate(-9deg) scale(.92,1.08); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .clay-loader > span { animation: none; }
+    }
+
 
     .notice { background: #fff8e1; border: 1.5px solid #ffe082; border-radius: 8px; padding: 10px 13px; font-size: 11.5px; color: #5d4037; margin-bottom: 18px; line-height: 1.6; }
 
@@ -115,7 +143,7 @@
   <div class="g-box" id="gBox">
     <div class="g-note">Daftar atau log masuk dengan akaun Google anda (kali pertama, anda akan diminta melengkapkan maklumat)</div>
     <div id="g_btn"></div>
-    <div id="statusGoogle" class="status-msg" role="status"></div>
+    <div id="statusGoogle" class="status-msg loading" role="status" aria-live="polite"><span class="clay-loader" aria-hidden="true"><span></span><span></span><span></span></span><span id="statusGoogleText">Memuatkan Google Sign-In…</span></div>
     <div id="g_profil">
       <div class="notice">📝 Lengkapkan maklumat peribadi untuk <span class="g-email" id="g_email"></span>. Anda tidak boleh meneruskan tempahan selagi maklumat ini belum lengkap.</div>
       <div class="form-group"><label for="g_nama">Nama Penuh</label><input type="text" id="g_nama" autocomplete="name"></div>
@@ -149,18 +177,25 @@
 
   function setStatus(id, msg, jenis) {
     const el = document.getElementById(id);
-    el.textContent = msg;
+    document.getElementById(id + 'Text').textContent = msg;
     el.hidden = !msg;
     el.className = 'status-msg ' + jenis;
   }
 
   async function panggilApi(action, data) {
-    const r = await fetch(API_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(Object.assign({ action: action }, data))
-    });
-    return r.json();
+    const controller = new AbortController();
+    const timer = setTimeout(function() { controller.abort(); }, 30000);
+    try {
+      const response = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(Object.assign({ action: action }, data)),
+        signal: controller.signal
+      });
+      return await response.json();
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   // ---- Google Sign-In ----
@@ -168,7 +203,7 @@
   let gCred = '';
   function gUlasan(res) {
     gCred = res.credential;
-    setStatus('statusGoogle', '⏳ Menyemak akaun...', 'loading');
+    setStatus('statusGoogle', 'Mengesahkan akaun Google…', 'loading');
     panggilApi('google_status', { credential: gCred }).then(function(r) {
       if (!r || !r.berjaya) { setStatus('statusGoogle', '❌ ' + ((r && r.mesej) || 'Ralat sistem.'), 'error'); return; }
       if (r.lengkap) {
@@ -194,7 +229,7 @@
     if (!nama || !tel || !alamat) { setStatus('statusGoogle', '⚠️ Sila lengkapkan semua maklumat.', 'error'); return; }
     if (ic.length !== 12) { setStatus('statusGoogle', '⚠️ No. IC mesti 12 digit.', 'error'); return; }
     const btn = document.getElementById('btnGSimpan'); btn.disabled = true;
-    setStatus('statusGoogle', '⏳ Menyimpan...', 'loading');
+    setStatus('statusGoogle', 'Menyimpan profil…', 'loading');
     try {
       const r = await panggilApi('google_simpan', { credential: gCred, nama, ic, tel, alamat });
       if (r && r.berjaya) {
@@ -213,7 +248,11 @@
         clearInterval(iv);
         google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: gUlasan });
         google.accounts.id.renderButton(document.getElementById('g_btn'), { theme: 'outline', size: 'large', text: 'continue_with', locale: 'ms', width: 280 });
-      } else if (++t > 50) { clearInterval(iv); document.getElementById('gBox').querySelector('.g-note').textContent = 'Google Sign-In tidak dapat dimuatkan. Sila muat semula halaman atau cuba pelayar lain.'; }
+        setStatus('statusGoogle', '', '');
+      } else if (++t > 50) {
+        clearInterval(iv);
+        setStatus('statusGoogle', 'Google Sign-In tidak dapat dimuatkan. Sila muat semula halaman atau cuba pelayar lain.', 'error');
+      }
     }, 100);
   });
 </script>
