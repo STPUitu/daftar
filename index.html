@@ -142,11 +142,15 @@
   const API_URL = 'https://script.google.com/macros/s/AKfycbyzKoMR4GFEx-qMc2OO7dkIMZij4vYwpL3JyqR0f-lBo7NVEGB4pW-iP6a8deYwvaK4rg/exec';
   // Halaman tempahan
   const URL_TEMPAHAN = 'https://stpuitu.github.io/tempah/';
-  function simpanProfil(nama, ic, tel, alamat) { try { localStorage.setItem('stpu_profil', JSON.stringify({ nama: nama, ic: ic, tel: tel, alamat: alamat })); } catch (e) {} }
+  function tandakanSesi() {
+    sessionStorage.setItem('stpu_registration_complete', '1');
+    try { localStorage.removeItem('stpu_profil'); } catch (e) {}
+  }
 
   function setStatus(id, msg, jenis) {
     const el = document.getElementById(id);
     el.textContent = msg;
+    el.hidden = !msg;
     el.className = 'status-msg ' + jenis;
   }
 
@@ -168,7 +172,7 @@
     panggilApi('google_status', { credential: gCred }).then(function(r) {
       if (!r || !r.berjaya) { setStatus('statusGoogle', '❌ ' + ((r && r.mesej) || 'Ralat sistem.'), 'error'); return; }
       if (r.lengkap) {
-        simpanProfil(r.profil.nama, r.profil.ic, r.profil.tel, r.profil.alamat);
+        tandakanSesi();
         setStatus('statusGoogle', '✅ Log masuk berjaya. Menuju ke halaman tempahan...', 'success');
         setTimeout(function() { window.location.href = URL_TEMPAHAN; }, 1200);
         return;
@@ -180,7 +184,6 @@
       document.getElementById('g_alamat').value = r.profil.alamat || '';
       document.getElementById('g_profil').style.display = 'block';
       setStatus('statusGoogle', '', '');
-      document.getElementById('statusGoogle').style.display = 'none';
     }).catch(function() { setStatus('statusGoogle', '❌ Ralat sistem. Sila cuba lagi.', 'error'); });
   }
   async function simpanProfilGoogle() {
@@ -195,7 +198,7 @@
     try {
       const r = await panggilApi('google_simpan', { credential: gCred, nama, ic, tel, alamat });
       if (r && r.berjaya) {
-        simpanProfil(nama.toUpperCase(), ic, tel, alamat);
+        tandakanSesi();
         setStatus('statusGoogle', '✅ ' + r.mesej, 'success');
         setTimeout(function() { window.location.href = URL_TEMPAHAN; }, 2000);
         return;
