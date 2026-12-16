@@ -28,25 +28,15 @@ function doPost(e) {
 }
 
 function doGet() {
-  return HtmlService.createTemplateFromFile('Index')
-      .evaluate()
-      .setTitle('Daftar / Log Masuk - S.T.P.U')
-      .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)
-      .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+  return HtmlService.createHtmlOutput(
+    '<p><a target="_top" href="https://stpuitu.github.io/daftar/">Buka halaman pendaftaran STPU</a></p>'
+  ).setTitle('Daftar / Log Masuk - S.T.P.U');
 }
 
-// ------------------------------------------------------------------
-// KESELAMATAN — helper (fungsi bernama _ tidak boleh dipanggil dari luar)
-// ------------------------------------------------------------------
 function esc_(s) {
   return String(s == null ? '' : s)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-}
-
-function sha_(s) {
-  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, s, Utilities.Charset.UTF_8)
-    .map(function(b) { return ('0' + (b & 0xFF).toString(16)).slice(-2); }).join('');
 }
 
 function hantarEmailPendaftaran_(data) {
@@ -97,6 +87,7 @@ function hantarEmailPendaftaran_(data) {
   MailApp.sendEmail({
     to      : data.email,
     subject : '✅ Pendaftaran Berjaya - Sistem Tempahan Produk Unggas (S.T.P.U)',
+    body    : 'Pendaftaran STPU berjaya. Buat tempahan di ' + URL_TEMPAHAN,
     htmlBody: htmlBody
   });
 }
@@ -119,14 +110,38 @@ function verifyGoogleToken_(idToken) {
   var p = JSON.parse(res.getContentText());
   if (p.aud !== GOOGLE_CLIENT_ID) return null;
   if (p.iss !== 'accounts.google.com' && p.iss !== 'https://accounts.google.com') return null;
-  if (Number(p.exp) < Date.now() / 1000) return null;
+  if (!(Number(p.exp) > Date.now() / 1000)) return null;
   if (String(p.email_verified) !== 'true') return null;
-  return { email: String(p.email || '').toLowerCase(), name: String(p.name || ''), sub: String(p.sub || '') };
+  var email = String(p.email || '').trim().toLowerCase();
+  var sub = String(p.sub || '');
+  if (!email || !sub) return null;
+  return {
+    email: email, name: String(p.name || ''), sub: sub,
+    authoritativeEmail: email.endsWith('@gmail.com') || Boolean(p.hd)
+  };
 }
 
 function profilLengkap_(row) {
   var ic = String(row[DB.IC] || '').replace(/\D/g, '');
   return !!(String(row[DB.NAMA] || '').trim() && ic.length === 12 && String(row[DB.PHONE] || '').trim() && String(row[DB.ALAMAT] || '').trim());
+}
+
+function cariProfilGoogle_(rows, user) {
+  var found = -1;
+  for (var i = 1; i < rows.length; i++) {
+    var sub = String(rows[i][COL_GSUB] || '');
+    var email = String(rows[i][DB.EMAIL] || '').trim().toLowerCase();
+    if (sub !== user.sub && email !== user.email) continue;
+    if ((sub && sub !== user.sub) || (!sub && !user.authoritativeEmail) || found !== -1) {
+      throw new Error('Konflik identiti akaun Google.');
+    }
+    found = i;
+  }
+  return found;
+}
+
+function teksSel_(text) {
+  return /^=/.test(text) ? "'" + text : text;
 }
 
 function googleStatus_(d) {
@@ -135,12 +150,14 @@ function googleStatus_(d) {
     if (!u) return { berjaya: false, mesej: 'Log masuk Google tidak sah. Sila cuba lagi.' };
     var sheet = SpreadsheetApp.openById(SPREADSHEET_ID).getSheets()[0];
     var rows = sheet.getDataRange().getValues();
-    for (var i = 1; i < rows.length; i++) {
-      if (String(rows[i][DB.EMAIL]).toLowerCase() === u.email) {
-        var lengkap = profilLengkap_(rows[i]);
-        return { berjaya: true, lengkap: lengkap, email: u.email,
-                 profil: { nama: String(rows[i][DB.NAMA] || ''), ic: String(rows[i][DB.IC] || '').replace(/\D/g, ''), tel: String(rows[i][DB.PHONE] || ''), alamat: String(rows[i][DB.ALAMAT] || '') } };
-      }
+    var index = cariProfilGoogle_(rows, u);
+    if (index !== -1) {
+      var row = rows[index];
+      if (profilLengkap_(row)) return { berjaya: true, lengkap: true };
+      return {
+        berjaya: true, lengkap: false, email: u.email,
+        profil: { nama: String(row[DB.NAMA] || ''), ic: '', tel: '', alamat: '' }
+      };
     }
     return { berjaya: true, lengkap: false, email: u.email, profil: { nama: u.name.toUpperCase(), ic: '', tel: '', alamat: '' } };
   } catch (err) {
@@ -162,29 +179,34 @@ function googleSimpan_(d) {
     lock.waitLock(20000);
     var sheet = SpreadsheetApp.openById(SPREADSHEET_ID).getSheets()[0];
     var rows = sheet.getDataRange().getValues();
-    var baris = -1, konflik = [];
+    var baris = cariProfilGoogle_(rows, u), konflik = [];
     for (var i = 1; i < rows.length; i++) {
-      if (String(rows[i][DB.EMAIL]).toLowerCase() === u.email) baris = i;
-      else if (String(rows[i][DB.IC]).replace(/\D/g, '') === ic) konflik.push(String(rows[i][DB.EMAIL]));
+      if (i !== baris && String(rows[i][DB.IC]).replace(/\D/g, '') === ic) konflik.push(String(rows[i][DB.EMAIL]));
     }
     // IC sama dengan e-mel lain: JANGAN sekat (elak IC squatting), tandakan untuk semakan admin
     var tandaKonflik = konflik.length ? 'IC sama dgn: ' + konflik.join(', ') : '';
     if (!sheet.getRange(1, COL_KONFLIK + 1).getValue()) sheet.getRange(1, COL_KONFLIK + 1).setValue('IC_KONFLIK').setFontWeight('bold');
     var now = new Date();
-    if (baris === -1) {
-      sheet.appendRow([now, nama.toUpperCase(), "'" + ic, u.email, "'" + tel, alamat, '', now, u.sub, tandaKonflik]);
-      try { hantarEmailPendaftaran_({ nama: nama.toUpperCase(), ic: ic, email: u.email, tel: tel, alamat: alamat }); } catch (e) {}
+    var profil = [teksSel_(nama.toUpperCase()), "'" + ic, teksSel_(u.email), "'" + tel, teksSel_(alamat)];
+    var baharu = baris === -1;
+    if (baharu) {
+      sheet.appendRow([now].concat(profil, ['', now, u.sub, tandaKonflik]));
     } else {
-      sheet.getRange(baris + 1, DB.NAMA + 1, 1, 5).setValues([[nama.toUpperCase(), "'" + ic, u.email, "'" + tel, alamat]]);
+      sheet.getRange(baris + 1, DB.NAMA + 1, 1, 5).setValues([profil]);
       sheet.getRange(baris + 1, COL_KEMASKINI + 1).setValue(now);
       sheet.getRange(baris + 1, COL_GSUB + 1).setValue(u.sub);
       sheet.getRange(baris + 1, COL_KONFLIK + 1).setValue(tandaKonflik);
+    }
+    SpreadsheetApp.flush();
+    lock.releaseLock();
+    if (baharu) {
+      try { hantarEmailPendaftaran_({ nama: nama, email: u.email, tel: tel }); } catch (e) { Logger.log('E-mel pendaftaran gagal dihantar.'); }
     }
     return { berjaya: true, mesej: 'Maklumat disimpan. Anda akan dipindahkan ke halaman tempahan...' };
   } catch (err) {
     return { berjaya: false, mesej: 'Ralat sistem. Sila cuba lagi.' };
   } finally {
-    try { lock.releaseLock(); } catch (e) {}
+    if (lock.hasLock()) lock.releaseLock();
   }
 }
 

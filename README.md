@@ -9,10 +9,10 @@ Hosting: GitHub Pages → https://stpuitu.github.io/daftar/
    - Profil lengkap (nama, IC 12 digit, telefon, alamat) → terus ke tempah.
    - Profil belum lengkap → borang maklumat peribadi wajib diisi dahulu.
 3. Daftar/log masuk e-mel + kata laluan telah DIBUANG (GAS v15). Lajur PASSWORD dalam sheet dikekalkan tetapi kosong.
-4. Profil disimpan dalam `localStorage` kunci `stpu_profil` (origin `stpuitu.github.io`, dikongsi dengan `/tempah/`) supaya tempah mengisi Google Form secara automatik.
+4. Selepas log masuk, penanda pendaftaran disimpan dalam `sessionStorage` untuk tab semasa. Pengguna melengkapkan butiran secara manual dalam Google Form.
 
 ## Backend
-- Salinan kod GAS: `Code.gs` dalam repo ini (sama dengan GAS live v15, SHA-256 `ec05562ac15ba2e6…`). Ubah di GAS dahulu, kemudian salin ke sini supaya kekal selari.
+- Kod GAS berada dalam `Code.gs`. Padankan versi repo dengan versi deployment selepas semakan di staging.
 - Google Apps Script (akaun tempahanitu@gmail.com), deployment "DAFTAR STPU Security".
 - `API_URL` dalam `index.html`; POST `text/plain` JSON (tiada data dalam URL).
 - Tindakan: `google_status`, `google_simpan` sahaja (`daftar` & `login` dibuang).
@@ -26,4 +26,5 @@ Hosting: GitHub Pages → https://stpuitu.github.io/daftar/
 - Deployment lama "DAFTAR STPU" & "Untitled" telah diarkibkan; hanya "DAFTAR STPU Security" aktif.
 - Kemaskini GAS: Deploy → Manage deployments → edit → Version baharu (URL /exec kekal).
 - Selepas ubah `index.html`, semak versi cache jika ada service worker (halaman ini tiada).
-- Had: tempah (Google Form) tidak boleh disekat jika pengguna terus membukanya tanpa daftar; isi automatik bergantung pada profil dalam browser yang sama.
+- Deploy frontend `tempah` yang membaca penanda sesi sebelum frontend `daftar` ini. Pautan terus ke Google Forms tertakluk kepada tetapan akses pada Google Forms.
+- Profil yang sudah dipautkan dikenal pasti melalui `GOOGLE_SUB`. Rekod lama tanpa `GOOGLE_SUB` dipadankan melalui e-mel yang dihoskan Google. Rekod lama untuk e-mel pihak ketiga memerlukan pengesahan pemilik sebelum pemetaan manual ke `GOOGLE_SUB`. Deploy frontend `daftar` sebelum GAS supaya klien lama tidak mengharapkan profil penuh daripada respons log masuk.
