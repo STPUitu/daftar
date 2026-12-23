@@ -28,9 +28,7 @@ function doPost(e) {
 }
 
 function doGet() {
-  return HtmlService.createHtmlOutput(
-    '<p><a target="_top" href="https://stpuitu.github.io/daftar/">Buka halaman pendaftaran STPU</a></p>'
-  ).setTitle('Daftar / Log Masuk - S.T.P.U');
+  return ContentService.createTextOutput('Buka https://stpuitu.github.io/daftar/').setMimeType(ContentService.MimeType.TEXT);
 }
 
 function esc_(s) {
