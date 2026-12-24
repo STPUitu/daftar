@@ -40,3 +40,7 @@ Selepas terbit, semak bahawa butang Google muncul, loader berakhir selepas respo
 - `tema.css`: tema langit dan ladang yang sama dengan `tempah`. `app.js`: semua skrip halaman.
 - CSP tidak membenarkan skrip sebaris. Letak skrip dalam `app.js`, bukan dalam `index.html`.
 - Naikkan `?v=` pada `tema.css` dan `app.js` apabila fail berubah.
+
+## Animasi telur (24 Disember 2026)
+
+`telur.js` dan `telur.css` memaparkan telur di tengah skrin semasa menyimpan: ia bergoyang sehingga server menjawab, kemudian menetas. Fail yang sama digunakan oleh `tempah`, `daftar` dan `admin`; ubah ketiga-tiganya bersama. Tetapan **Kurangkan Gerakan** dihormati.

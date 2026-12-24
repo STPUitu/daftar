@@ -64,17 +64,19 @@ async function simpanProfilGoogle() {
   if (!nama || !tel || !alamat) { setStatus('statusGoogle', '⚠️ Sila lengkapkan semua maklumat.', 'error'); return; }
   if (ic.length !== 12) { setStatus('statusGoogle', '⚠️ No. IC mesti 12 digit.', 'error'); return; }
   const btn = document.getElementById('btnGSimpan'); btn.disabled = true;
-  setStatus('statusGoogle', 'Menyimpan profil…', 'loading');
+  setStatus('statusGoogle', '', '');
+  const telur = Telur.mula('Mendaftarkan akaun STPU…', 'ayam');
   try {
     const r = await panggilApi('google_simpan', { credential: gCred, nama, ic, tel, alamat });
     if (r && r.berjaya) {
       tandakanSesi();
-      setStatus('statusGoogle', '✅ ' + r.mesej, 'success');
-      setTimeout(function() { window.location.href = URL_TEMPAHAN; }, 2000);
+      await telur.menetas('Pendaftaran berjaya!', 'Jom buat tempahan.');
+      window.location.href = URL_TEMPAHAN;
       return;
     }
+    telur.batal();
     setStatus('statusGoogle', '❌ ' + ((r && r.mesej) || 'Ralat sistem.'), 'error');
-  } catch (e) { setStatus('statusGoogle', '❌ Ralat sistem. Sila cuba lagi.', 'error'); }
+  } catch (e) { telur.batal(); setStatus('statusGoogle', '❌ Ralat sistem. Sila cuba lagi.', 'error'); }
   btn.disabled = false;
 }
 window.addEventListener('load', function() {
