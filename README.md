@@ -9,7 +9,7 @@ Hosting: GitHub Pages → https://stpuitu.github.io/daftar/
    - Profil lengkap (nama, IC 12 digit, telefon, alamat) → terus ke tempah.
    - Profil belum lengkap → borang maklumat peribadi wajib diisi dahulu.
 3. Daftar/log masuk e-mel + kata laluan telah DIBUANG (GAS v15). Lajur PASSWORD dalam sheet dikekalkan tetapi kosong.
-4. Selepas log masuk, penanda pendaftaran disimpan dalam `sessionStorage` untuk tab semasa. Pengguna melengkapkan butiran secara manual dalam Google Form.
+4. Selepas log masuk, Token ID Google (sah 1 jam) disimpan dalam `sessionStorage` (`stpu_gcred`) supaya borang di `tempah` terbuka tanpa log masuk kali kedua. Server Tempahan mengesahkan token itu semula.
 
 ## Loading pendaftaran (16 Disember 2026)
 
@@ -32,5 +32,11 @@ Selepas terbit, semak bahawa butang Google muncul, loader berakhir selepas respo
 - Deployment lama "DAFTAR STPU" & "Untitled" telah diarkibkan; hanya "DAFTAR STPU Security" aktif.
 - Kemaskini GAS: Deploy → Manage deployments → edit → Version baharu (URL /exec kekal).
 - Selepas ubah `index.html`, semak versi cache jika ada service worker (halaman ini tiada).
-- Deploy frontend `tempah` yang membaca penanda sesi sebelum frontend `daftar` ini. Pautan terus ke Google Forms tertakluk kepada tetapan akses pada Google Forms.
+- Deploy frontend `tempah` yang membaca penanda sesi sebelum frontend `daftar` ini. Borang tempahan kini borang STPU sendiri; pendaftaran disemak oleh server.
 - Profil yang sudah dipautkan dikenal pasti melalui `GOOGLE_SUB`. Rekod lama tanpa `GOOGLE_SUB` dipadankan melalui e-mel yang dihoskan Google. Rekod lama untuk e-mel pihak ketiga memerlukan pengesahan pemilik sebelum pemetaan manual ke `GOOGLE_SUB`. Deploy frontend `daftar` sebelum GAS supaya klien lama tidak mengharapkan profil penuh daripada respons log masuk.
+
+## Tema 3D dan CSP (24 Disember 2026)
+
+- `tema.css`: tema langit dan ladang yang sama dengan `tempah`. `app.js`: semua skrip halaman.
+- CSP tidak membenarkan skrip sebaris. Letak skrip dalam `app.js`, bukan dalam `index.html`.
+- Naikkan `?v=` pada `tema.css` dan `app.js` apabila fail berubah.

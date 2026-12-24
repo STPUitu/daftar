@@ -1,0 +1,22 @@
+/* Tema STPU 3D (sepadan dengan halaman tempah) */
+:root { --green-dark: #14522a; --green-mid: #1f7a3d; --text-dark: #12324a; --text-muted: #46606f; --bg: #c5ebfa; }
+body { font-family: 'Nunito Sans', 'Segoe UI', Arial, sans-serif; color: #12324a; background: #c5ebfa; flex-direction: column; }
+h1, .btn-submit { font-family: 'Baloo 2', 'Nunito Sans', sans-serif; }
+.langit { position: fixed; inset: 0; z-index: -1; background: linear-gradient(#5bbdec, #c5ebfa 70%); overflow: hidden; pointer-events: none; }
+.langit svg { position: absolute; left: 0; bottom: 0; width: 100%; height: 46%; }
+.maskot { width: 96px; height: 120px; margin-bottom: -26px; position: relative; z-index: 1; animation: lompat 2.4s ease-in-out infinite; }
+@keyframes lompat { 0%, 100% { transform: none; } 45% { transform: translateY(-14px) rotate(3deg); } }
+.card { background: #fffdf6; border: 0; border-radius: 34px; box-shadow: inset 0 3px 0 #fff, inset 0 -8px 14px #e4dcc4, 0 11px 0 #cdbf97, 0 36px 60px #061a0e59; animation: masuk3d .7s cubic-bezier(.2,.8,.25,1) both; margin-bottom: 14px; }
+@keyframes masuk3d { 0% { opacity: 0; transform: perspective(1000px) translateY(90px) rotateX(-50deg) scale(.8); } 60% { opacity: 1; transform: perspective(1000px) translateY(-6px) rotateX(6deg); } 100% { opacity: 1; transform: none; } }
+.card-header { padding: 34px 24px 12px; border: 0; } .card-header h1 { font-size: 22px; line-height: 1.1; color: #12324a; } .card-header h2 { font-size: 14px; font-weight: 600; }
+.logo-box img { height: 40px; }
+.g-box .g-note { font-size: 15px; color: #2b4a5e; line-height: 1.5; }
+label { font-size: 14px; text-transform: none; letter-spacing: 0; color: #12324a; }
+input, textarea { min-height: 50px; font-size: 16px; border-radius: 14px; background: #fff; }
+input:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid #1f7a3d80; outline-offset: 2px; }
+.btn-submit { min-height: 54px; border-radius: 18px; font-size: 18px; box-shadow: inset 0 2px 0 #56b374, 0 6px 0 #0f4a23; } .btn-submit:active { transform: translateY(4px); box-shadow: 0 2px 0 #0f4a23; }
+.notice { font-size: 14px; border: 0; border-radius: 16px; background: #fff3cf; color: #4a3108; } .status-msg { font-size: 14.5px; }
+.back-link { font-size: 15px; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; color: #12324a; margin-top: 0; }
+.footer { font-size: 13px; color: #46606f; border: 0; padding-top: 6px; }
+@media (max-width: 480px) { .g-box { padding: 14px 18px 20px; } }
+@media (prefers-reduced-motion: reduce) { .card, .maskot { animation: none; } }
