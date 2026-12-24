@@ -6,6 +6,7 @@
   <title>S.T.P.U - Daftar / Log Masuk</title>
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://cdnjs.cloudflare.com https://fonts.gstatic.com; img-src 'self' data: https://raw.githubusercontent.com https://*.googleusercontent.com; form-action 'none'; base-uri 'self'; object-src 'none'">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -150,7 +151,7 @@
       <div class="form-group"><label for="g_ic">No. Kad Pengenalan (12 digit)</label><input type="text" id="g_ic" maxlength="12" inputmode="numeric"></div>
       <div class="form-group"><label for="g_tel">No. Telefon</label><input type="text" id="g_tel" inputmode="tel" autocomplete="tel"></div>
       <div class="form-group"><label for="g_alamat">Alamat</label><textarea id="g_alamat"></textarea></div>
-      <button class="btn-submit" id="btnGSimpan" onclick="simpanProfilGoogle()"><i class="fas fa-save"></i> Simpan &amp; Teruskan Tempahan</button>
+      <button class="btn-submit" id="btnGSimpan"><i class="fas fa-save"></i> Simpan &amp; Teruskan Tempahan</button>
     </div>
   </div>
 
@@ -165,96 +166,6 @@
 </div>
 
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script>
-  // Backend (Google Apps Script) — hanya terima POST JSON; data tidak dihantar melalui URL.
-  const API_URL = 'https://script.google.com/macros/s/AKfycbyzKoMR4GFEx-qMc2OO7dkIMZij4vYwpL3JyqR0f-lBo7NVEGB4pW-iP6a8deYwvaK4rg/exec';
-  // Halaman tempahan
-  const URL_TEMPAHAN = 'https://stpuitu.github.io/tempah/';
-  function tandakanSesi() {
-    sessionStorage.setItem('stpu_registration_complete', '1');
-    try { localStorage.removeItem('stpu_profil'); } catch (e) {}
-  }
-
-  function setStatus(id, msg, jenis) {
-    const el = document.getElementById(id);
-    document.getElementById(id + 'Text').textContent = msg;
-    el.hidden = !msg;
-    el.className = 'status-msg ' + jenis;
-  }
-
-  async function panggilApi(action, data) {
-    const controller = new AbortController();
-    const timer = setTimeout(function() { controller.abort(); }, 30000);
-    try {
-      const response = await fetch(API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(Object.assign({ action: action }, data)),
-        signal: controller.signal
-      });
-      return await response.json();
-    } finally {
-      clearTimeout(timer);
-    }
-  }
-
-  // ---- Google Sign-In ----
-  const GOOGLE_CLIENT_ID = '33569332646-7iheshen1n91soshvl4ctahe7h6jo2na.apps.googleusercontent.com';
-  let gCred = '';
-  function gUlasan(res) {
-    gCred = res.credential;
-    setStatus('statusGoogle', 'Mengesahkan akaun Google…', 'loading');
-    panggilApi('google_status', { credential: gCred }).then(function(r) {
-      if (!r || !r.berjaya) { setStatus('statusGoogle', '❌ ' + ((r && r.mesej) || 'Ralat sistem.'), 'error'); return; }
-      if (r.lengkap) {
-        tandakanSesi();
-        setStatus('statusGoogle', '✅ Log masuk berjaya. Menuju ke halaman tempahan...', 'success');
-        setTimeout(function() { window.location.href = URL_TEMPAHAN; }, 1200);
-        return;
-      }
-      document.getElementById('g_email').textContent = r.email;
-      document.getElementById('g_nama').value = r.profil.nama || '';
-      document.getElementById('g_ic').value = r.profil.ic || '';
-      document.getElementById('g_tel').value = r.profil.tel || '';
-      document.getElementById('g_alamat').value = r.profil.alamat || '';
-      document.getElementById('g_profil').style.display = 'block';
-      setStatus('statusGoogle', '', '');
-    }).catch(function() { setStatus('statusGoogle', '❌ Ralat sistem. Sila cuba lagi.', 'error'); });
-  }
-  async function simpanProfilGoogle() {
-    const nama = document.getElementById('g_nama').value.trim();
-    const ic = document.getElementById('g_ic').value.replace(/\D/g, '');
-    const tel = document.getElementById('g_tel').value.trim();
-    const alamat = document.getElementById('g_alamat').value.trim();
-    if (!nama || !tel || !alamat) { setStatus('statusGoogle', '⚠️ Sila lengkapkan semua maklumat.', 'error'); return; }
-    if (ic.length !== 12) { setStatus('statusGoogle', '⚠️ No. IC mesti 12 digit.', 'error'); return; }
-    const btn = document.getElementById('btnGSimpan'); btn.disabled = true;
-    setStatus('statusGoogle', 'Menyimpan profil…', 'loading');
-    try {
-      const r = await panggilApi('google_simpan', { credential: gCred, nama, ic, tel, alamat });
-      if (r && r.berjaya) {
-        tandakanSesi();
-        setStatus('statusGoogle', '✅ ' + r.mesej, 'success');
-        setTimeout(function() { window.location.href = URL_TEMPAHAN; }, 2000);
-        return;
-      }
-      setStatus('statusGoogle', '❌ ' + ((r && r.mesej) || 'Ralat sistem.'), 'error');
-    } catch (e) { setStatus('statusGoogle', '❌ Ralat sistem. Sila cuba lagi.', 'error'); }
-    btn.disabled = false;
-  }
-  window.addEventListener('load', function() {
-    var t = 0, iv = setInterval(function() {
-      if (window.google && google.accounts && google.accounts.id) {
-        clearInterval(iv);
-        google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: gUlasan });
-        google.accounts.id.renderButton(document.getElementById('g_btn'), { theme: 'outline', size: 'large', text: 'continue_with', locale: 'ms', width: 280 });
-        setStatus('statusGoogle', '', '');
-      } else if (++t > 50) {
-        clearInterval(iv);
-        setStatus('statusGoogle', 'Google Sign-In tidak dapat dimuatkan. Sila muat semula halaman atau cuba pelayar lain.', 'error');
-      }
-    }, 100);
-  });
-</script>
+<script src="app.js?v=13"></script>
 </body>
 </html>
