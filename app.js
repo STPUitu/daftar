@@ -84,6 +84,12 @@ window.addEventListener('load', function() {
       google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: gUlasan });
       google.accounts.id.renderButton(document.getElementById('g_btn'), { theme: 'outline', size: 'large', text: 'continue_with', locale: 'ms', width: 280 });
       setStatus('statusGoogle', '', '');
+      // Baru log masuk di halaman tempah: guna token yang sama, tidak perlu log masuk dua kali.
+      try {
+        const t = sessionStorage.getItem('stpu_gcred') || '';
+        const p = JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+        if (p.exp * 1000 > Date.now() + 300000) gUlasan({ credential: t });
+      } catch (e) { /* tiada token sah */ }
     } else if (++t > 50) {
       clearInterval(iv);
       setStatus('statusGoogle', 'Google Sign-In tidak dapat dimuatkan. Sila muat semula halaman atau cuba pelayar lain.', 'error');
