@@ -139,7 +139,8 @@ function cariProfilGoogle_(rows, user) {
 }
 
 function teksSel_(text) {
-  return /^=/.test(text) ? "'" + text : text;
+  // Elak formula injection: =, +, - dan @ disimpan sebagai teks biasa.
+  return /^[=+\-@]/.test(text) ? "'" + text : text;
 }
 
 function googleStatus_(d) {
